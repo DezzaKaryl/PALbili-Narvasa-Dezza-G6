@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete store{% endblock %}
+{% block content %}
+<section class="card center-card">
+  <h2>Delete store?</h2>
+  <p>Are you sure you want to permanently delete <strong>{{ store.name }}</strong>?</p>
+  <p class="muted">Stores with existing orders cannot be deleted—deactivate them instead.</p>
+  <form method="post" class="form-actions" style="justify-content: center;">
+    {% csrf_token %}
+    <button type="submit" class="btn-danger">Yes, delete</button>
+    <a class="btn btn-secondary" href="{% url 'store_list' %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

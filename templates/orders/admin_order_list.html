@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}All Orders{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>All Orders</h2>
+    <p class="page-subtitle">Full overview of customer shopping requests and delivery progress.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-secondary" href="{% url 'admin_dashboard' %}">&larr; Dashboard</a>
+  </div>
+</div>
+
+<section class="card">
+  <form method="get" class="filter-bar">
+    <label for="status">Filter by status:</label>
+    <select name="status" id="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary btn-sm">Filter</button>
+    {% if status_filter %}<a class="btn btn-secondary btn-sm" href="{% url 'admin_order_list' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Store</th><th>Rider</th><th>Status</th><th>Est. Total</th><th>Placed</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>{{ order.store.name }}</td>
+          <td>{% if order.rider %}{{ order.rider.get_full_name|default:order.rider.username }}{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td class="muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+          <td><a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No orders match this filter.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Stores{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Participating Stores</h2>
+    <p class="page-subtitle">Local partner stores ready for same-day shopping and door-to-door delivery.</p>
+  </div>
+  {% if user.role == 'admin' %}
+  <div class="action-row">
+    <a class="btn btn-accent" href="{% url 'store_create' %}">+ Add store</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if stores %}
+  {% if user.role == 'admin' %}
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Address</th><th>Description</th><th>Status</th><th>Orders</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for store in stores %}
+          <tr>
+            <td><strong>{{ store.name }}</strong></td>
+            <td>{{ store.address }}</td>
+            <td class="muted">{{ store.description|default:"-" }}</td>
+            <td>
+              {% if store.is_active %}
+                <span class="badge status-delivered">Active</span>
+              {% else %}
+                <span class="badge badge-inactive">Inactive</span>
+              {% endif %}
+            </td>
+            <td>{{ store.order_count }}</td>
+            <td>
+              <div class="table-actions">
+                <a class="btn btn-secondary btn-sm" href="{% url 'store_edit' store.pk %}">Edit</a>
+                <a class="btn btn-danger-outline btn-sm" href="{% url 'store_delete' store.pk %}">Delete</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% else %}
+  <div class="store-grid">
+    {% for store in stores %}
+    <article class="store-card">
+      <div>
+        <h3 class="store-name">{{ store.name }}</h3>
+        <p class="store-address">{{ store.address }}</p>
+        <p class="store-desc">{{ store.description|default:"Everyday essentials available for same-day delivery." }}</p>
+      </div>
+      {% if user.role == 'customer' %}
+      <div>
+        <a class="btn btn-accent btn-sm" href="{% url 'order_create' %}?store={{ store.pk }}">Order from this store &rarr;</a>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+<section class="card">
+  <div class="empty-state">
+    <p>No participating stores available yet.{% if user.role == 'admin' %} Add one to get started.{% endif %}</p>
+    {% if user.role == 'admin' %}
+      <a class="btn btn-accent" href="{% url 'store_create' %}">+ Add first store</a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
