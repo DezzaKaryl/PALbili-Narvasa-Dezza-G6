@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Delivery Requests{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Rider Deliveries</h2>
+    <p class="page-subtitle">Pick up open requests, advance active runs, and review completed deliveries.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-secondary" href="{% url 'rider_dashboard' %}">&larr; Dashboard</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Available Delivery Requests</h3>
+    <span class="badge status-pending">{{ available_orders|length }} waiting</span>
+  </div>
+  {% if available_orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Customer</th><th>Delivery Address</th><th>Est. Total</th><th>Placed</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in available_orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>{{ order.delivery_address }}</td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td class="muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">View</a>
+              <form method="post" action="{% url 'delivery_accept' order.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-accent btn-sm">Accept</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No pending delivery requests right now.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3>My Active Deliveries</h3>
+    <span class="badge status-accepted">{{ active_deliveries|length }} / {{ max_active }} active</span>
+  </div>
+  {% if active_deliveries %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Customer</th><th>Status</th><th>Est. Total</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in active_deliveries %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">View</a>
+              {% if order.next_status %}
+              <form method="post" action="{% url 'delivery_advance_status' order.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary btn-sm">{{ order.next_action_label }}</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have no active deliveries.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Delivery History</h3>
+    <span class="badge status-delivered">{{ delivery_history|length }} completed</span>
+  </div>
+  {% if delivery_history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Customer</th><th>Est. Total</th><th>Completed</th></tr>
+      </thead>
+      <tbody>
+        {% for order in delivery_history %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td class="muted">{{ order.updated_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No completed deliveries yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

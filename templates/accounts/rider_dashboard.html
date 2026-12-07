@@ -1,11 +1,112 @@
 {% extends "base.html" %}
 {% block title %}Rider Dashboard{% endblock %}
 {% block content %}
-<h2>Rider Dashboard</h2>
-<p>Welcome, {{ user.first_name }}!</p>
-<ul>
-  <li>Available delivery requests</li>
-  <li>My active deliveries</li>
-  <li>Delivery history</li>
-</ul>
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Rider Dashboard</span>
+    <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+    <p>Accept pending requests and keep customers updated from store to door.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-accent" href="{% url 'delivery_list' %}">Open all deliveries</a>
+    <a class="btn btn-secondary" href="{% url 'store_list' %}">Participating stores</a>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card stat-orange">
+    <span class="stat-label">Available Requests</span>
+    <span class="stat-value">{{ available_count }}</span>
+    <span class="stat-note">Waiting for a rider</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active Deliveries</span>
+    <span class="stat-value">{{ active_count }} / {{ max_active }}</span>
+    <span class="stat-note">Currently assigned to you</span>
+  </div>
+  <div class="stat-card stat-green">
+    <span class="stat-label">Completed Deliveries</span>
+    <span class="stat-value">{{ delivered_count }}</span>
+    <span class="stat-note">Delivered right on time</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h3>My Active Deliveries</h3>
+  </div>
+  {% if active_deliveries %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Customer</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in active_deliveries %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">Details</a>
+              {% if order.next_status %}
+              <form method="post" action="{% url 'delivery_advance_status' order.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary btn-sm">{{ order.next_action_label }}</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have no active deliveries right now.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Latest Available Delivery Requests</h3>
+    <a class="btn btn-secondary btn-sm" href="{% url 'delivery_list' %}">View all requests</a>
+  </div>
+  {% if available_orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Delivery Address</th><th>Est. Total</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in available_orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td>{{ order.delivery_address }}</td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">View</a>
+              <form method="post" action="{% url 'delivery_accept' order.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-accent btn-sm">Accept order</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No pending delivery requests at the moment.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

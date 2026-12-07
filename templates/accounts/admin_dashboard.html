@@ -1,12 +1,66 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h2>Administrator Dashboard</h2>
-<p>Welcome, {{ user.first_name|default:user.username }}!</p>
-<ul>
-  <li>Manage users</li>
-  <li>Manage riders</li>
-  <li>Manage stores and products</li>
-  <li>Manage orders</li>
-</ul>
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Administrator Dashboard</span>
+    <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+    <p>Monitor participating stores, customer orders, riders, and accounts.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-accent" href="{% url 'store_create' %}">+ Add store</a>
+    <a class="btn btn-secondary" href="{% url 'admin_order_list' %}">All orders</a>
+    <a class="btn btn-secondary" href="{% url 'admin_user_list' %}">Manage users</a>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Registered Users</span>
+    <span class="stat-value">{{ total_users }}</span>
+    <span class="stat-note">{{ total_customers }} customers &middot; {{ total_riders }} riders</span>
+  </div>
+  <div class="stat-card stat-green">
+    <span class="stat-label">Participating Stores</span>
+    <span class="stat-value">{{ active_stores }} / {{ total_stores }}</span>
+    <span class="stat-note">Active stores</span>
+  </div>
+  <div class="stat-card stat-orange">
+    <span class="stat-label">Total Orders</span>
+    <span class="stat-value">{{ total_orders }}</span>
+    <span class="stat-note">{{ open_orders }} currently open</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Recent Orders</h3>
+    <a class="btn btn-secondary btn-sm" href="{% url 'admin_order_list' %}">View all orders</a>
+  </div>
+  {% if recent_orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Store</th><th>Rider</th><th>Status</th><th>Est. Total</th></tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>{{ order.store.name }}</td>
+          <td>{% if order.rider %}{{ order.rider.get_full_name|default:order.rider.username }}{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No orders have been placed yet.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
