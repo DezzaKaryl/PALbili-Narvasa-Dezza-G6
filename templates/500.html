@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PALbili - Server Error</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #faf9f5;
+      color: #22303c;
+    }
+    .bar { height: 4px; background: linear-gradient(135deg, #1fa8bc 0%, #5cb9a4 52%, #f59342 100%); }
+    .header { background: #fff; border-bottom: 1px solid #e3e8ee; padding: 14px 20px; text-align: center; font-weight: 800; font-size: 1.2rem; }
+    .pal { color: #1fa8bc; }
+    .bili { color: #f59342; }
+    .card {
+      max-width: 500px;
+      margin: 48px auto;
+      background: #fff;
+      border: 1px solid #e3e8ee;
+      border-radius: 16px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(34, 48, 60, 0.06);
+    }
+    .code { font-size: 3rem; font-weight: 900; color: #f59342; margin: 0 0 8px; }
+    p { color: #5b6a78; margin: 0 0 22px; }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #1fa8bc;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="header"><span class="pal">PAL</span><span class="bili">bili</span></div>
+  <div class="card">
+    <div class="code">500</div>
+    <h2>500 - Something Went Wrong</h2>
+    <p>An unexpected server error occurred. Please try again in a moment.</p>
+    <a class="btn" href="/">Return to Home</a>
+  </div>
+</body>
+</html>

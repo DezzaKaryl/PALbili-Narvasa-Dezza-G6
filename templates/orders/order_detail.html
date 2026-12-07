@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Order #{{ order.pk }}</h2>
+    <p class="page-subtitle">Placed {{ order.created_at|date:"M d, Y H:i" }} &middot; Updated {{ order.updated_at|date:"M d, Y H:i" }}</p>
+  </div>
+  <div class="action-row">
+    <span class="badge status-{{ order.status }}" style="font-size: 0.9rem; padding: 6px 14px;">{{ order.get_status_display }}</span>
+    {% if order.customer == user and order.status == 'pending' %}
+      <a class="btn btn-secondary btn-sm" href="{% url 'order_edit' order.pk %}">Edit order</a>
+      <a class="btn btn-danger-outline btn-sm" href="{% url 'order_delete' order.pk %}">Delete order</a>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <h3>Delivery Progress</h3>
+  <div class="tracker" aria-label="Order progress">
+    <div class="tracker-step {% if order.status == 'pending' %}current{% else %}done{% endif %}">
+      <span class="step-dot">1</span>
+      Pending
+    </div>
+    <div class="tracker-step {% if order.status == 'accepted' %}current{% elif order.status == 'shopping' or order.status == 'out_for_delivery' or order.status == 'delivered' %}done{% endif %}">
+      <span class="step-dot">2</span>
+      Accepted
+    </div>
+    <div class="tracker-step {% if order.status == 'shopping' %}current{% elif order.status == 'out_for_delivery' or order.status == 'delivered' %}done{% endif %}">
+      <span class="step-dot">3</span>
+      Shopping
+    </div>
+    <div class="tracker-step {% if order.status == 'out_for_delivery' %}current{% elif order.status == 'delivered' %}done{% endif %}">
+      <span class="step-dot">4</span>
+      Out for Delivery
+    </div>
+    <div class="tracker-step {% if order.status == 'delivered' %}done{% endif %}">
+      <span class="step-dot">&#10003;</span>
+      Delivered
+    </div>
+  </div>
+
+  {% if user.role == 'rider' and order.status == 'pending' %}
+    <form method="post" action="{% url 'delivery_accept' order.pk %}" style="margin-bottom: 18px;">
+      {% csrf_token %}
+      <button type="submit" class="btn-accent">Accept this delivery</button>
+    </form>
+  {% endif %}
+
+  {% if user.role == 'rider' and order.rider == user and order.next_status %}
+    <form method="post" action="{% url 'delivery_advance_status' order.pk %}" style="margin-bottom: 18px;">
+      {% csrf_token %}
+      <button type="submit" class="btn-primary">{{ order.next_action_label }}</button>
+    </form>
+  {% endif %}
+
+  <div class="meta-grid">
+    <div class="meta-item">
+      <span class="meta-label">Store</span>
+      <span class="meta-value">{{ order.store.name }}</span>
+      <div class="muted" style="font-size: 0.85rem;">{{ order.store.address }}</div>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Customer</span>
+      <span class="meta-value">{{ order.customer.get_full_name|default:order.customer.username }}</span>
+      {% if user.role == 'admin' or order.rider == user %}
+        {% if order.customer.contact_number %}
+          <div class="muted" style="font-size: 0.85rem;">Contact: {{ order.customer.contact_number }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Assigned Rider</span>
+      {% if order.rider %}
+        <span class="meta-value">{{ order.rider.get_full_name|default:order.rider.username }}</span>
+        {% if order.rider.contact_number and order.customer == user %}
+          <div class="muted" style="font-size: 0.85rem;">Contact: {{ order.rider.contact_number }}</div>
+        {% endif %}
+      {% else %}
+        <span class="muted">Not yet assigned</span>
+      {% endif %}
+    </div>
+    <div class="meta-item" style="grid-column: 1 / -1;">
+      <span class="meta-label">Delivery Address</span>
+      <span class="meta-value">{{ order.delivery_address }}</span>
+    </div>
+    {% if order.notes %}
+    <div class="meta-item" style="grid-column: 1 / -1;">
+      <span class="meta-label">Notes for Rider</span>
+      <span class="meta-value">{{ order.notes }}</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>Shopping List &amp; Estimated Total</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Est. Price</th><th>Subtotal</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.name }}</strong></td>
+          <td>{{ item.quantity }}</td>
+          <td>&#8369;{{ item.estimated_price }}</td>
+          <td>&#8369;{{ item.subtotal }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="summary-row">
+          <td colspan="3"><strong>Items (estimated)</strong></td>
+          <td>&#8369;{{ order.items_total }}</td>
+        </tr>
+        <tr class="summary-row">
+          <td colspan="3"><strong>Delivery fee (flat)</strong></td>
+          <td>&#8369;{{ order.delivery_fee }}</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="3"><strong>Total (estimated)</strong></td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if user.role == 'customer' %}
+  <a class="back-link" href="{% url 'order_list' %}">&larr; Back to my orders</a>
+{% elif user.role == 'rider' %}
+  <a class="back-link" href="{% url 'delivery_list' %}">&larr; Back to deliveries</a>
+{% elif user.role == 'admin' %}
+  <a class="back-link" href="{% url 'admin_order_list' %}">&larr; Back to all orders</a>
+{% endif %}
+{% endblock %}
