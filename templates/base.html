@@ -1,41 +1,82 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PALbili - {% block title %}{% endblock %}</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-    nav { background: #f0f0f0; padding: 10px; margin-bottom: 20px; }
-    nav a { margin-right: 12px; }
-    .success { color: green; background: #e6ffe6; padding: 8px; }
-    .error { color: red; background: #ffe6e6; padding: 8px; }
-    .errorlist { color: red; }
-  </style>
+  <title>PALbili - {% block title %}Your Store to Door PAL{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/palbili-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/palbili.css' %}">
 </head>
 <body>
-  <nav>
-    <strong>PALbili</strong> |
-    {% if user.is_authenticated %}
-      <a href="{% url 'dashboard' %}">Dashboard</a>
-      {% if user.role == 'customer' %}<a href="#">My Orders</a>{% endif %}
-      {% if user.role == 'rider' %}<a href="#">Delivery Requests</a>{% endif %}
-      {% if user.role == 'admin' %}<a href="#">Manage Users</a>{% endif %}
-      <a href="{% url 'profile' %}">Profile</a>
-      <form method="post" action="{% url 'logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-      </form>
-    {% else %}
-      <a href="{% url 'login' %}">Login</a>
-      <a href="{% url 'register' %}">Register</a>
+  <div class="brand-bar"></div>
+  <header class="site-header">
+    {% with url_name=request.resolver_match.url_name|default:"" %}
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand-link" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+        <img class="brand-logo" src="{% static 'images/palbili-logo.png' %}?v=2" alt="PALbili — Your Store to Door PAL">
+      </a>
+
+      {% if user.is_authenticated %}
+        <div class="nav-links">
+          <a class="nav-link {% if 'dashboard' in url_name %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+
+          {% if user.role == 'customer' %}
+            <a class="nav-link {% if url_name == 'store_list' %}active{% endif %}" href="{% url 'store_list' %}">Stores</a>
+            <a class="nav-link {% if url_name == 'order_list' or url_name == 'order_detail' or url_name == 'order_edit' %}active{% endif %}" href="{% url 'order_list' %}">My Orders</a>
+            <a class="nav-cta" href="{% url 'order_create' %}">+ Place Order</a>
+          {% elif user.role == 'rider' %}
+            <a class="nav-link {% if url_name == 'delivery_list' or url_name == 'order_detail' %}active{% endif %}" href="{% url 'delivery_list' %}">Deliveries</a>
+            <a class="nav-link {% if url_name == 'store_list' %}active{% endif %}" href="{% url 'store_list' %}">Stores</a>
+          {% elif user.role == 'admin' %}
+            <a class="nav-link {% if 'store_' in url_name %}active{% endif %}" href="{% url 'store_list' %}">Stores</a>
+            <a class="nav-link {% if url_name == 'admin_order_list' or url_name == 'order_detail' %}active{% endif %}" href="{% url 'admin_order_list' %}">All Orders</a>
+            <a class="nav-link {% if 'admin_user' in url_name %}active{% endif %}" href="{% url 'admin_user_list' %}">Users</a>
+          {% endif %}
+        </div>
+
+        <div class="nav-user">
+          <a class="user-chip {% if 'profile' in url_name %}active{% endif %}" href="{% url 'profile' %}">
+            {% if user.profile_photo %}
+              <img class="avatar-sm" src="{{ user.profile_photo.url }}" alt="{{ user.username }}">
+            {% else %}
+              <span class="avatar-sm">{{ user.first_name|default:user.username|slice:":1" }}</span>
+            {% endif %}
+            <span>{{ user.first_name|default:user.username }}</span>
+            <span class="role-pill">{{ user.get_role_display }}</span>
+          </a>
+          <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">Logout</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="nav-links">
+          <a class="nav-link {% if url_name == 'login' %}active{% endif %}" href="{% url 'login' %}">Login</a>
+          <a class="nav-cta" href="{% url 'register' %}">Create Account</a>
+        </div>
+      {% endif %}
+    </nav>
+    {% endwith %}
+  </header>
+
+  <main class="page-main">
+    {% if messages %}
+      <div class="messages-stack">
+        {% for message in messages %}
+          <p class="{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
     {% endif %}
-  </nav>
 
-  {% for message in messages %}
-    <p class="{{ message.tags }}">{{ message }}</p>
-  {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
 
-  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <strong>PALbili</strong> &middot; Your Store to Door PAL
+  </footer>
 </body>
 </html>

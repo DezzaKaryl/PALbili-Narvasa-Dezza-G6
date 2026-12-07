@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>{{ page_title }}</h2>
+    <p class="page-subtitle">Enter store details shown to customers and riders.</p>
+  </div>
+</div>
+
+<section class="card form-card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Save store</button>
+      <a class="btn btn-secondary" href="{% url 'store_list' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

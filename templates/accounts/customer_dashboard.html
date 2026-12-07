@@ -1,12 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Customer Dashboard{% endblock %}
 {% block content %}
-<h2>Customer Dashboard</h2>
-<p>Welcome, {{ user.first_name }}!</p>
-<ul>
-  <li>Browse participating stores</li>
-  <li>My shopping lists</li>
-  <li>Track my orders</li>
-  <li>Messages with riders</li>
-</ul>
+<section class="hero-banner">
+  <div>
+    <span class="hero-eyebrow">Customer Dashboard</span>
+    <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+    <p>You currently have <strong>{{ open_count }}</strong> open order(s) in progress.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-accent" href="{% url 'order_create' %}">+ Place a new order</a>
+    <a class="btn btn-secondary" href="{% url 'store_list' %}">Browse stores</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3>Recent orders</h3>
+    <a class="btn btn-secondary btn-sm" href="{% url 'order_list' %}">See all my orders</a>
+  </div>
+
+  {% if recent_orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Status</th><th>Rider</th><th>Est. Total</th></tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td>{% if order.rider %}{{ order.rider.get_full_name|default:order.rider.username }}{% else %}<span class="muted">Not yet assigned</span>{% endif %}</td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have not placed any orders yet.</p>
+    <a class="btn btn-accent" href="{% url 'order_create' %}">Place your first order</a>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

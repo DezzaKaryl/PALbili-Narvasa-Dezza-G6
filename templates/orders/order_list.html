@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>My Orders</h2>
+    <p class="page-subtitle">Track active deliveries or update pending shopping requests.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-accent" href="{% url 'order_create' %}">+ Place a new order</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Store</th><th>Status</th><th>Est. Total</th><th>Placed</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'order_detail' order.pk %}"><strong>#{{ order.pk }}</strong></a></td>
+          <td>{{ order.store.name }}</td>
+          <td><span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><strong>&#8369;{{ order.total_amount }}</strong></td>
+          <td class="muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.pk %}">View</a>
+              {% if order.status == 'pending' %}
+                <a class="btn btn-secondary btn-sm" href="{% url 'order_edit' order.pk %}">Edit</a>
+                <a class="btn btn-danger-outline btn-sm" href="{% url 'order_delete' order.pk %}">Delete</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have no orders yet.</p>
+    <a class="btn btn-accent" href="{% url 'order_create' %}">+ Place your first order</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
