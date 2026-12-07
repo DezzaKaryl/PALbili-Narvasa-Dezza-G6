@@ -1,15 +1,43 @@
 {% extends "base.html" %}
 {% block title %}My Profile{% endblock %}
 {% block content %}
-<h2>My Profile</h2>
-{% if user.profile_photo %}
-  <img src="{{ user.profile_photo.url }}" alt="Profile photo" width="120">
-{% endif %}
-<p><strong>Username:</strong> {{ user.username }}</p>
-<p><strong>Name:</strong> {{ user.get_full_name }}</p>
-<p><strong>Email:</strong> {{ user.email }}</p>
-<p><strong>Role:</strong> {{ user.get_role_display }}</p>
-<p><strong>Contact number:</strong> {{ user.contact_number }}</p>
-<p><strong>Address:</strong> {{ user.address }}</p>
-<a href="{% url 'profile_edit' %}">Edit profile</a>
+<div class="page-header">
+  <div>
+    <h2>My Profile</h2>
+    <p class="page-subtitle">Manage your personal details and contact information.</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn-primary" href="{% url 'profile_edit' %}">Edit profile</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="profile-header">
+    {% if user.profile_photo %}
+      <img class="profile-avatar" src="{{ user.profile_photo.url }}" alt="Profile photo">
+    {% else %}
+      <div class="profile-avatar">{{ user.first_name|default:user.username|slice:":1" }}</div>
+    {% endif %}
+    <div>
+      <h3 style="margin-bottom: 4px;">{{ user.get_full_name|default:user.username }}</h3>
+      <span class="badge">{{ user.get_role_display }}</span>
+      <span class="muted" style="margin-left: 8px;">@{{ user.username }}</span>
+    </div>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta-item">
+      <span class="meta-label">Email</span>
+      <span class="meta-value">{{ user.email }}</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Contact Number</span>
+      <span class="meta-value">{{ user.contact_number|default:"Not provided" }}</span>
+    </div>
+    <div class="meta-item" style="grid-column: 1 / -1;">
+      <span class="meta-label">Default Address</span>
+      <span class="meta-value">{{ user.address|default:"Not provided" }}</span>
+    </div>
+  </div>
+</section>
 {% endblock %}

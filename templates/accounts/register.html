@@ -1,11 +1,26 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Register{% endblock %}
 {% block content %}
-<h2>Create your PALbili account</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Register</button>
-</form>
-<p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+<div class="auth-wrapper" style="max-width: 520px;">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="{% static 'images/palbili-logo.png' %}?v=2" alt="PALbili — Your Store to Door PAL">
+      <h2>Create your account</h2>
+      <p>Join PALbili as a Customer or Delivery Rider.</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button type="submit" class="btn-accent" style="width: 100%;">Create account</button>
+      </div>
+    </form>
+
+    <p class="muted" style="text-align:center; margin: 18px 0 0;">
+      Already have an account? <a href="{% url 'login' %}"><strong>Log in</strong></a>
+    </p>
+  </div>
+</div>
 {% endblock %}
