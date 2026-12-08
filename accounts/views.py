@@ -1,13 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from orders.models import Order, Store
 
 from .decorators import role_required
 from .forms import AdminUserForm, ProfileForm, RegistrationForm
-from .models import User
+from .models import StoredFile, User
 
 
 class CustomLoginView(auth_views.LoginView):
@@ -147,3 +148,13 @@ def profile_edit(request):
             return redirect("profile")
         messages.error(request, "Could not update your profile. Check the errors below.")
     return render(request, "accounts/profile_edit.html", {"form": form})
+
+
+@login_required
+def media_file(request, name):
+    """Serve an uploaded file from the database to its owner (or an administrator)."""
+    photo = request.user.profile_photo
+    if request.user.role != User.Role.ADMIN and (not photo or name != photo.name):
+        raise Http404
+    stored = get_object_or_404(StoredFile, name=name)
+    return HttpResponse(bytes(stored.content), content_type=stored.content_type)
