@@ -1,9 +1,8 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.shortcuts import redirect, render
-from django.urls import include, path, re_path
-from django.views.static import serve
+from django.urls import include, path
+
+from accounts.views import media_file
 
 
 def custom_403(request, exception=None):
@@ -27,17 +26,5 @@ urlpatterns = [
     path("", lambda request: redirect("dashboard")),
     path("", include("accounts.urls")),
     path("", include("orders.urls")),
+    path("media/<path:name>", media_file, name="media_file"),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-else:
-    # Serve local static and uploaded media files when DEBUG=False (for local demo)
-    urlpatterns += [
-        re_path(
-            r"^static/(?P<path>.*)$",
-            serve,
-            {"document_root": settings.BASE_DIR / "static"},
-        ),
-        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
-    ]
