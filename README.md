@@ -5,6 +5,27 @@ Same-day shopping and delivery application. Built with Django and PostgreSQL (Su
 **Course:** IT317 Project Management, G6
 **Developer:** Dezza Karyl P. Narvasa
 
+**Live site:** https://palbili-narvasa-dezza-g6.onrender.com  
+**Repository:** https://github.com/DezzaKaryl/PALbili-Narvasa-Dezza-G6  
+**Final SRS/SDD:** `docs/PALbili-Narvasa-Dezza-G6-SRS.pdf`
+
+Free hosting sleeps when unused, so the first page load can take about a minute.
+
+## Test Accounts (test passwords only)
+| Role | Username | Password |
+|---|---|---|
+| Customer | demo_customer | PALbili#2026 |
+| Rider | demo_rider | PALbili#2026 |
+| Administrator | demo_admin | PALbili#2026 |
+
+## Deployment Steps (Render + Supabase)
+1. In Supabase, open **Connect** and copy the **Session pooler** details.
+2. In Render, create a **Web Service** from this repository, branch `main`, free plan.
+3. Build Command `bash build.sh`; Start Command `gunicorn palbili.wsgi:application`.
+4. Add environment variables `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`.
+5. Deploy. `build.sh` installs packages, runs `collectstatic` and `migrate`, and loads demo data.
+6. Test each role, the order workflow and an invalid URL over HTTPS.
+
 ## Features
 ### Account & Standard Features
 - Account registration with server-side validation and hashed passwords
